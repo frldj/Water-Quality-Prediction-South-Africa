@@ -1,0 +1,50 @@
+# Contrôle de version
+.git
+.gitignore
+
+# Environnement Python local et caches Poetry
+.venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+*.egg-info
+.poetry
+# pyproject.toml et poetry.lock sont volontairement inclus dans le build context
+
+# Notebooks & artefacts de développement
+*.ipynb
+*.ipynb_checkpoints
+catboost_info/
+example/catboost_info/
+
+# Plots & images de debug (non nécessaires au runtime)
+*.png
+*.h5
+example/img_emb.h5
+example/tsne*.png
+example/shap_*.png
+
+# Scripts d'entraînement et fichiers legacy (pas dans l'image de prod)
+example/train_catboost*.py
+example/catboost_2.py
+example/legacy/
+example/EDA.ipynb
+
+# --- Données et modèles montés en volumes via docker-compose ---
+# Ces répertoires sont exclus de l'image : docker-compose les monte
+# en lecture seule depuis l'hôte au démarrage du conteneur.
+data/
+component/mlruns/
+component/mlflow.db
+component/model_config.json
+
+# Log de l'API (écrit par le conteneur, pas utile dans l'image)
+component/api_calls.log
+
+# Fichiers de soumission
+example/submission*.csv
+component/submission*.csv
+
+# MacOS
+.DS_Store

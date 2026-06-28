@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# macOS
+.DS_Store
+
+# Données brutes et engineered (volumineuses — à partager hors git si besoin)
+#data/satellite_images/
+data/X_train.csv
+data/X_test.csv
+data/final_train.csv
+
+# MLflow — tracking DB et runs (contiennent les modèles entraînés)
+mlflow.db
+mlruns/
+component/mlflow.db
+component/mlruns/
+
+# Artefacts générés à l'entraînement
+artifacts/
+catboost_info/
+
+# Logs runtime
+component/api_calls.log
+*.log
+
+# Docker
+.env
+
+# Modèle config (contient des chemins absolus locaux — propre à chaque machine)
+component/model_config.json

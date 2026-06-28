@@ -1,0 +1,44 @@
+[project]
+name = "test-ai"
+version = "0.1.0"
+description = "Water quality prediction API — South Africa"
+authors = [
+    {name = "feriel oulhadj", email = "feriel.oulhadj@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.11"
+
+# ── Dépendances runtime / API (installées par Docker) ────────────────────────
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "gunicorn>=23.0.0",
+    "catboost>=1.2.7",
+    "mlflow>=3.0.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "scikit-learn>=1.5.0",
+]
+
+# ── Dépendances entraînement (optionnelles, exclues de l'image Docker) ────────
+[tool.poetry.group.train]
+optional = true
+
+[tool.poetry.group.train.dependencies]
+optuna      = ">=3.0.0"
+shap        = ">=0.46.0"
+lightgbm    = ">=4.0.0"
+tensorflow  = ">=2.21.0,<3.0.0"
+opencv-python = ">=4.13.0"
+
+# ── Dépendances développement ─────────────────────────────────────────────────
+[tool.poetry.group.dev]
+optional = true
+
+[tool.poetry.group.dev.dependencies]
+jupyter   = ">=1.0.0"
+ipykernel = ">=6.0.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

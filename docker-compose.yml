@@ -1,0 +1,65 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: water-quality-api:latest
+    container_name: water-quality-api
+
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+    environment:
+      WORKERS: "${WORKERS:-2}"
+      PORT: "8000"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # Auth — laisser vide pour désactiver (utile en local/dev)
+      API_KEY: "${API_KEY:-}"
+      # Rate limiting — requêtes par minute par IP
+      RATE_LIMIT: "${RATE_LIMIT:-60/minute}"
+      # Taille max d'un batch envoyé à /predict
+      MAX_BATCH_SIZE: "${MAX_BATCH_SIZE:-50}"
+      # CORS — liste d'origines séparées par virgule, "*" = toutes
+      CORS_ORIGINS: "${CORS_ORIGINS:-*}"
+
+    # Données et modèles montés en lecture seule depuis l'hôte.
+    # L'image ne contient que le code source — aucune donnée sensible baked-in.
+    # Pour mettre à jour un modèle : remplacer mlruns/ sur l'hôte + restart.
+    volumes:
+      - ./data:/app/data:ro
+      - ./component/mlruns:/app/component/mlruns:ro
+      - ./component/mlflow.db:/app/component/mlflow.db:ro
+      - ./component/model_config.json:/app/component/model_config.json:ro
+      - ./component/drift_distribution_reference.json:/app/component/drift_distribution_reference.json:ro
+      # Les logs applicatifs vont sur stdout/stderr → capturés par le driver json-file ci-dessous
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()"
+      interval: 30s
+      timeout: 10s
+      start_period: 90s   # laisse le temps aux modèles CatBoost de charger
+      retries: 3
+
+    # Limite les ressources pour éviter qu'un pic d'inférence sature l'hôte
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+# Aucun volume nommé : données et modèles sont des bind mounts hôte read-only,
+# les logs sont capturés par Docker via le driver json-file.

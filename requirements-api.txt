@@ -1,0 +1,12 @@
+# Fallback pip : miroir du groupe principal de pyproject.toml
+# Usage Docker : géré via Poetry (voir Dockerfile)
+# Usage local rapide : pip install -r requirements-api.txt
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+gunicorn>=23.0.0
+catboost>=1.2.7
+mlflow>=3.0.0
+pandas>=2.2.0
+numpy>=1.26.0
+scikit-learn>=1.5.0
